@@ -226,9 +226,16 @@ export class VerifierAgent {
 
       // Push branch to remote if targetGithubRepo or remote exists
       try {
+        const env = { ...process.env };
+        if (env.PATH) {
+          env.PATH = env.PATH.split(require("path").delimiter)
+            .filter((p) => p && !p.startsWith("/tmp") && !p.startsWith("/var") && !p.startsWith("/home"))
+            .join(require("path").delimiter);
+        }
         execFileSync("git", ["push", "-u", "origin", branch], {
           cwd: worktreePath,
           stdio: "ignore",
+          env,
         });
       } catch {
         // ignore push failure if no remote
