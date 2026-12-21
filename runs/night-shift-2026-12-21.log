@@ -1,0 +1,12 @@
+[2026-12-21T19:22:45.240Z] [PID 1416] [Cycle: default-cycle] [PlannerAgent] Triaged 3 findings: 1 selected for fixing, remainder deferred or unsafe.
+[2026-12-21T19:22:45.242Z] [PID 1416] [Cycle: default-cycle] [TirionRunner] Running headless Tirion via Omega SubagentSupervisor (attempt 1/3) in /Users/anshulbisht/NightShiftAiAgent/.nightshift/worktrees/AaKZdTDw7xDoN4a6Sk67
+[2026-12-21T19:22:45.243Z] [PID 1416] [Cycle: default-cycle] [WARN:TirionRunner] Tirion exited with code 75 (transient provider loss). Retrying...
+[2026-12-21T19:22:46.246Z] [PID 1416] [Cycle: default-cycle] [TirionRunner] Running headless Tirion via Omega SubagentSupervisor (attempt 2/3) in /Users/anshulbisht/NightShiftAiAgent/.nightshift/worktrees/AaKZdTDw7xDoN4a6Sk67
+[2026-12-21T19:22:46.280Z] [PID 1416] [Cycle: default-cycle] [ReporterAgent] Generated Morning Report Markdown at /private/tmp/tirion-501-sessions/1f6037ea/sess_8c417713b09d3ee6/nightshift-rep-jOyxtw/reports/morning-report.md
+[2026-12-21T19:22:46.281Z] [PID 1416] [Cycle: default-cycle] [ReporterAgent] Generated Morning Report HTML at /private/tmp/tirion-501-sessions/1f6037ea/sess_8c417713b09d3ee6/nightshift-rep-jOyxtw/reports/morning-report.html
+[2026-12-21T19:23:10.571Z] [PID 1621] [Cycle: default-cycle] [PlannerAgent] Triaged 3 findings: 1 selected for fixing, remainder deferred or unsafe.
+[2026-12-21T19:23:10.573Z] [PID 1621] [Cycle: default-cycle] [TirionRunner] Running headless Tirion via Omega SubagentSupervisor (attempt 1/3) in /Users/anshulbisht/NightShiftAiAgent/.nightshift/worktrees/AaKZdTDw7xDoN4a6Sk67
+[2026-12-21T19:23:10.573Z] [PID 1621] [Cycle: default-cycle] [WARN:TirionRunner] Tirion exited with code 75 (transient provider loss). Retrying...
+[2026-12-21T19:23:11.576Z] [PID 1621] [Cycle: default-cycle] [TirionRunner] Running headless Tirion via Omega SubagentSupervisor (attempt 2/3) in /Users/anshulbisht/NightShiftAiAgent/.nightshift/worktrees/AaKZdTDw7xDoN4a6Sk67
+[2026-12-21T19:23:11.610Z] [PID 1621] [Cycle: default-cycle] [ReporterAgent] Generated Morning Report Markdown at /private/var/folders/1s/30rdvbns4sj8_v0sg1v7j1yc0000gn/T/nightshift-rep-66e7T2/reports/morning-report.md
+[2026-12-21T19:23:11.611Z] [PID 1621] [Cycle: default-cycle] [ReporterAgent] Generated Morning Report HTML at /private/var/folders/1s/30rdvbns4sj8_v0sg1v7j1yc0000gn/T/nightshift-rep-66e7T2/reports/morning-report.html
