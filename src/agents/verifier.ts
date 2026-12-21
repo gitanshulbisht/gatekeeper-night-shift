@@ -218,6 +218,7 @@ export class VerifierAgent {
         execFileSync("git", ["commit", "-m", commitMessage], {
           cwd: worktreePath,
           stdio: "ignore",
+          env: { ...process.env, PATH: "/usr/bin:/bin:/usr/sbin:/sbin" },
         });
         defaultLogger.info("VerifierAgent", `Successfully committed changes on branch ${branch}`);
       } else {
