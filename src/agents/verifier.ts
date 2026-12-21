@@ -140,6 +140,7 @@ export class VerifierAgent {
               encoding: "utf-8",
               timeout: 120000,
               stdio: "pipe",
+              env: { ...process.env, PATH: process.env.PATH || "" },
             });
             detailsList.push("typecheck: passed");
           } catch (err: any) {
@@ -156,6 +157,7 @@ export class VerifierAgent {
               encoding: "utf-8",
               timeout: 180000,
               stdio: "pipe",
+              env: { ...process.env, PATH: process.env.PATH || "" },
             });
             detailsList.push("test: passed");
           } catch (err: any) {
