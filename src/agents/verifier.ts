@@ -76,6 +76,7 @@ export class VerifierAgent {
       const numStat = execFileSync("git", ["diff", "--numstat", "HEAD"], {
         cwd: worktreePath,
         encoding: "utf-8",
+        env: { ...process.env, PATH: process.env.PATH || "" },
       });
 
       let totalLines = 0;
