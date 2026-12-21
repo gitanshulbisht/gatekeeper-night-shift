@@ -288,13 +288,18 @@ export class NightShiftWorkflow {
       this.checkpointManager.saveCheckpoint(checkpoint);
 
       const findings: Finding[] = await this.scout.collectFindings();
-      defaultLogger.info("NightShiftWorkflow", `Scout discovered ${findings.length} finding(s).`);
+      const completedSet = new Set(this.checkpointManager.getCompletedTaskKeys());
+      const pendingFindings = findings.filter((f) => !completedSet.has(f.id));
+      defaultLogger.info(
+        "NightShiftWorkflow",
+        `Scout discovered ${findings.length} finding(s) (${pendingFindings.length} new, ${findings.length - pendingFindings.length} already processed).`
+      );
 
       defaultLogger.info("NightShiftWorkflow", "Step 2: Planner triaging findings...");
       checkpoint.currentStep = "planner";
       this.checkpointManager.saveCheckpoint(checkpoint);
 
-      const decisions = this.planner.triageFindings(findings);
+      const decisions = this.planner.triageFindings(pendingFindings);
       const skipped = decisions.filter((d) => !d.safe);
       for (const s of skipped) {
         const key = s.finding.id;
