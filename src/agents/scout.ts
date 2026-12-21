@@ -36,6 +36,7 @@ export class ScoutAgent {
           cwd: this.targetRepoPath,
           encoding: "utf-8",
           stdio: ["ignore", "pipe", "ignore"],
+          env: { ...process.env, PATH: "/usr/bin:/bin:/usr/sbin:/sbin" },
         });
         const auditData = JSON.parse(auditOutput);
         const vulnerabilities = auditData.vulnerabilities || {};
