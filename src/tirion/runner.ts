@@ -145,18 +145,22 @@ export async function runTirionFix(
         lastStdout = res.stdout;
         lastError = res.stderr || "";
       } else {
+        const secretEnv = [
+          "GEMINI_API_KEY",
+          "GOOGLE_API_KEY",
+          "OPENAI_API_KEY",
+          "ANTHROPIC_API_KEY",
+        ].filter((k) => Boolean(process.env[k]?.trim()));
+        if (config.tirionSettingsPath?.trim()) {
+          secretEnv.push("TIRION_SETTINGS_PATH");
+        }
+
         const sandbox = new LocalSandbox({
           mode: "local",
           root: resolvedWorktree,
           tempDirectory: "private",
           inheritEnv: false,
-          secretEnv: [
-            "GEMINI_API_KEY",
-            "GOOGLE_API_KEY",
-            "OPENAI_API_KEY",
-            "ANTHROPIC_API_KEY",
-            "TIRION_SETTINGS_PATH",
-          ],
+          secretEnv,
         });
         const store = new FileSubagentSessionStore(sessionStorePath);
         const supervisor = new SubagentSupervisor({
