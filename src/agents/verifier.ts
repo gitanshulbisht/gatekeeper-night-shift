@@ -84,8 +84,8 @@ export class VerifierAgent {
         if (!trimmed) continue;
         const parts = trimmed.split(/\s+/);
         if (parts.length >= 2) {
-          const added = parseInt(parts[0], 10) || 0;
-          const deleted = parseInt(parts[1], 10) || 0;
+          const added = Number.parseInt(parts[0], 10) || 0;
+          const deleted = Number.parseInt(parts[1], 10) || 0;
           totalLines += added + deleted;
         }
       }
