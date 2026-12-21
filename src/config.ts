@@ -48,7 +48,7 @@ export function loadConfig(): NightShiftConfig {
   const targetGithubRepo = process.env.TARGET_GITHUB_REPO;
   const enablePrCreation = process.env.ENABLE_PR_CREATION === "true";
   const tirionBin = process.env.TIRION_BIN || "tirion";
-  const tirionTimeoutSeconds = parseInt(process.env.TIRION_TIMEOUT_SECONDS || "300", 10);
+  const tirionTimeoutSeconds = Number.parseInt(process.env.TIRION_TIMEOUT_SECONDS || "300", 10);
   const tirionSettingsPath = process.env.TIRION_SETTINGS_PATH;
   const discordWebhookUrl = process.env.DISCORD_WEBHOOK_URL;
   const slackWebhookUrl = process.env.SLACK_WEBHOOK_URL;
