@@ -8,11 +8,8 @@ dist/
 .env.local
 .env.*.local
 
-# Ephemeral agent runtime worktrees & locks
-.nightshift/worktrees/
-.nightshift/*.lock
-.nightshift/*.tmp
-.nightshift/state/*.tmp
+# Ephemeral agent runtime state, worktrees & locks
+.nightshift/
 
 # Keep runs/ committed for hackathon 6h+ proof, ignore only temp files
 runs/*.tmp
