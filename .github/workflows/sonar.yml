@@ -32,7 +32,7 @@ jobs:
       - name: Run tests with coverage
         run: |
           mkdir -p coverage
-          node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
+          node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.mjs
 
       - name: SonarQube Cloud Scan
         uses: SonarSource/sonarqube-scan-action@v5
