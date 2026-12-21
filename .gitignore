@@ -1,0 +1,24 @@
+# Dependencies & build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets & local config
+.env
+.env.local
+.env.*.local
+
+# Ephemeral agent runtime worktrees & locks
+.nightshift/worktrees/
+.nightshift/*.lock
+.nightshift/*.tmp
+.nightshift/state/*.tmp
+
+# Keep runs/ committed for hackathon 6h+ proof, ignore only temp files
+runs/*.tmp
+
+# OS / editor
+.DS_Store
+*.log
+!runs/*.log
+coverage/

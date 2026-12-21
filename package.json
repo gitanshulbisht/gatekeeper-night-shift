@@ -1,0 +1,31 @@
+{
+  "name": "gatekeeper-night-shift",
+  "version": "0.1.0",
+  "description": "Autonomous Omega multi-agent crew that triages SonarQube Cloud issues, CI failures, and security updates overnight, delegates fixes to headless Tirion in isolated git worktrees, enforces the SonarQube quality gate before opening Draft PRs, survives crashes, and delivers an honest Morning Handover Report.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node dist/index.js",
+    "dev": "node --experimental-strip-types src/index.ts",
+    "shift": "node dist/index.js shift",
+    "once": "node dist/index.js once",
+    "report": "node dist/index.js report",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "preflight": "node scripts/preflight.mjs",
+    "tonight": "bash scripts/run-tonight.sh"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
