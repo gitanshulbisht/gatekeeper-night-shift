@@ -59,7 +59,7 @@ export class SonarClient {
     try {
       const url = `${this.hostUrl}/api/issues/search?componentKeys=${encodeURIComponent(
         this.projectKey
-      )}&ps=${limit}&severities=BLOCKER,CRITICAL,MAJOR,MINOR,INFO`;
+      )}&resolved=false&ps=${limit}&severities=BLOCKER,CRITICAL,MAJOR,MINOR,INFO`;
 
       const res = await fetch(url, { headers: this.getHeaders() });
       if (!res.ok) {

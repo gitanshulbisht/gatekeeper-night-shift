@@ -63,6 +63,12 @@ export class FixerAgent {
           stdio: "inherit",
         });
       }
+      // Link node_modules from repo root so typecheck/tests run cleanly inside worktree
+      const srcModules = path.resolve(this.config.targetRepoPath, "node_modules");
+      const dstModules = path.join(worktreePath, "node_modules");
+      if (fs.existsSync(srcModules) && !fs.existsSync(dstModules)) {
+        fs.symlinkSync(srcModules, dstModules, "dir");
+      }
     } catch (err: any) {
       defaultLogger.error("FixerAgent", `Failed to setup worktree for ${taskKey}: ${err.message}`);
       throw err;

@@ -33,6 +33,7 @@ jobs:
         run: |
           mkdir -p coverage
           node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.mjs
+          sed -i 's|^SF:dist/|SF:src/|g; s|\.js$|.ts|g' coverage/lcov.info
 
       - name: SonarQube Cloud Scan
         uses: SonarSource/sonarqube-scan-action@v5
