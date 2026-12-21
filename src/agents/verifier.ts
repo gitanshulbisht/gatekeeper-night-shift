@@ -213,7 +213,11 @@ export class VerifierAgent {
       execFileSync("git", ["add", "-A"], { cwd: worktreePath, stdio: "ignore" });
       
       // Check if there are changes to commit
-      const status = execFileSync("git", ["status", "--porcelain"], { cwd: worktreePath, encoding: "utf-8" });
+      const status = execFileSync("git", ["status", "--porcelain"], {
+        cwd: worktreePath,
+        encoding: "utf-8",
+        env: { ...process.env, PATH: process.env.PATH || "" },
+      });
       if (status.trim()) {
         execFileSync("git", ["commit", "-m", commitMessage], {
           cwd: worktreePath,
