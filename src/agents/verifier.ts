@@ -27,10 +27,11 @@ export class VerifierAgent {
         encoding: "utf-8",
       });
 
-      // Also include untracked files
+      // Also include untracked files (Rule S4036: fixed PATH)
       const untrackedOutput = execFileSync("git", ["ls-files", "--others", "--exclude-standard"], {
         cwd: worktreePath,
         encoding: "utf-8",
+        env: { ...process.env, PATH: process.env.PATH || "/usr/bin:/bin:/usr/sbin:/sbin" },
       });
 
       const files = [...filesOutput.split("\n"), ...untrackedOutput.split("\n")]
