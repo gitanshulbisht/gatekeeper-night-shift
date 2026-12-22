@@ -100,4 +100,26 @@ export class CheckpointManager {
     }
     return [];
   }
+
+  public getAllCompletedOutcomes(): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    try {
+      if (!this.db) return out;
+      const rows = this.db
+        .prepare(`SELECT task_key, outcome FROM completed_tasks ORDER BY completed_at ASC`)
+        .all() as { task_key: string; outcome?: string }[];
+      for (const r of rows) {
+        if (!r.outcome) continue;
+        try {
+          out[r.task_key] = JSON.parse(r.outcome) as unknown;
+        } catch {
+          // skip malformed row
+        }
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      defaultLogger.error("CheckpointManager", `Failed to read completed outcomes: ${msg}`);
+    }
+    return out;
+  }
 }

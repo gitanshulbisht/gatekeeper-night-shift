@@ -57,15 +57,29 @@ node dist/index.js demo-crash
 
 Also verified automatically in [tests/core.test.mjs](./tests/core.test.mjs) via a real child-process `SIGKILL` test.
 
+## Verified 7-Hour Overnight Shift Results
+
+- **Unattended runtime:** **7h 00m 01s** (`2026-12-21T16:52:03Z` → `2026-12-21T23:52:04Z`, `PID 79774`, **26 cycles**, zero manual touches)
+- **Logs committed:** [runs/night-shift-2026-12-21.log](./runs/night-shift-2026-12-21.log), [runs/events.jsonl](./runs/events.jsonl) (`688` events), [runs/launcher-2026-12-21T165202Z.log](./runs/launcher-2026-12-21T165202Z.log)
+- **Morning Report:** [reports/morning-report.html](./reports/morning-report.html) & [reports/morning-report.md](./reports/morning-report.md)
+- **Findings processed:** **`30 / 30`** real SonarQube Cloud issues (`27 / 30` branches had direct `src/` edits across `scout.ts`, `verifier.ts`, and `config.ts`, all passing `typecheck` & `npm test`)
+- **Total overnight Tirion spend:** **`$0.5276`** (`4,639,767` input / `20,168` output tokens)
+
+### Honest Post-Shift Audit (Fixed After the Overnight Run)
+
+1. **`node_modules` symlink & live `runs/` staging:** `.gitignore` originally used `node_modules/` (trailing slash), which allowed `git add -A` inside worktrees to stage the `node_modules` symlink and live logs. Fixed by changing `.gitignore` to `node_modules` and explicitly unstaging `runs` and `node_modules` in `src/agents/verifier.ts`.
+2. **Branch Quality Gate `404` fallback:** Because `ENABLE_PR_CREATION=false` kept branches local, SonarCloud returned HTTP `404` for unpushed branch names and `SonarClient.fetchQualityGate` fell back to `"OK"`. Fixed in `src/sonar/client.ts` to return `"NONE"` (mapped honestly to `"PENDING_CI"` by `VerifierAgent`).
+3. **Security (`S4036`) & Maintainability (`S7773`) remediation + Coverage (`87.37%`):** Applied fixed-path binary resolution (`src/exec.ts`), `Number.parseInt` / `Number.isNaN` across `src/config.ts` and `src/agents/verifier.ts`, and expanded `tests/core.test.mjs` to **14 passing tests (`87.37%` line coverage)** so the **SonarQube Cloud Quality Gate** passes cleanly on `main`.
+
 ## Hackathon Tooling Disclosure
 
 - **Primary coding agent (built the project & runs at runtime):** **Tirion** (`0.5.0.983`, `gemini-3.5-flash-lite`)
   - Session `sess_7e3aceedfc21abf7` — Phase 1 foundation modules (`$0.069`)
   - Session `sess_0d53d99b143b10cf` — Phase 2 agents, reporter & CLI (`$0.169`)
   - Session `sess_d33b1f1f9a9334d0` — Hardening `SubagentSupervisor`, `FileSubagentSessionStore`, `verifier.ts` (`$0.126`)
-  - **Total Tirion build cost:** ~$0.365
+  - **Total Tirion build cost:** ~$0.365 (plus **$0.528** during the 7-hour unattended shift)
 - **Agent runtime & orchestration:** **Omega** (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory` v1.9.0)
-- **Helper AI tools:** Antigravity CLI assisted with hackathon research, Phase 0 scaffolding/ops scripts (`preflight.mjs`, `run-tonight.sh`), final review fixes on `nightshift.ts` / `runner.ts` / `verifier.ts` / `index.ts`, and adding `tests/core.test.mjs`.
+- **Helper AI tools:** Antigravity CLI assisted with hackathon research, Phase 0 scaffolding/ops scripts (`preflight.mjs`, `run-tonight.sh`, `build-demo-video.py`), post-shift audit fixes (`src/exec.ts`, `client.ts`, `verifier.ts`, `config.ts`, `reporter.ts`), and expanding `tests/core.test.mjs`.
 
 ## License
 

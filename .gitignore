@@ -1,5 +1,5 @@
 # Dependencies & build
-node_modules/
+node_modules
 dist/
 *.tsbuildinfo
 
@@ -19,3 +19,10 @@ runs/*.tmp
 *.log
 !runs/*.log
 coverage/
+
+# Intermediate demo video build artifacts
+demo/audio/
+demo/clips/
+demo/frames/
+demo/concat.txt
+demo/*.mp4

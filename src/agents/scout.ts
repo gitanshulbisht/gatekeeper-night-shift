@@ -1,9 +1,10 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import type { Finding } from "../types.js";
 import { SonarClient } from "../sonar/client.js";
 import { defaultLogger } from "../logger.js";
+import { resolveTrustedBin } from "../exec.js";
 
 export class ScoutAgent {
   private sonarClient: SonarClient;
@@ -32,7 +33,8 @@ export class ScoutAgent {
       const packageJsonPath = path.join(this.targetRepoPath, "package.json");
       if (fs.existsSync(packageJsonPath)) {
         defaultLogger.info("ScoutAgent", "Running npm audit to check vulnerabilities...");
-        const auditOutput = execSync("npm audit --json", {
+        const npmBin = resolveTrustedBin("npm");
+        const auditOutput = execFileSync(npmBin, ["audit", "--json"], {
           cwd: this.targetRepoPath,
           encoding: "utf-8",
           stdio: ["ignore", "pipe", "ignore"],

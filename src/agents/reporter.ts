@@ -42,9 +42,16 @@ export class ReporterAgent {
     }
   }
 
-  public generateReports(outcomes: Record<string, TaskOutcome>, shiftStartTime: number): { mdPath: string; htmlPath: string } {
+  public generateReports(outcomes: Record<string, TaskOutcome>, shiftStartTime?: number): { mdPath: string; htmlPath: string } {
     const events = this.readEvents();
-    const durationMs = Date.now() - shiftStartTime;
+    let durationMs = shiftStartTime !== undefined ? Date.now() - shiftStartTime : 0;
+    if (events.length >= 2) {
+      const firstTs = Date.parse(events[0].timestamp);
+      const lastTs = Date.parse(events[events.length - 1].timestamp);
+      if (!Number.isNaN(firstTs) && !Number.isNaN(lastTs) && lastTs >= firstTs) {
+        durationMs = lastTs - firstTs;
+      }
+    }
     const hours = Math.floor(durationMs / 3600000);
     const minutes = Math.floor((durationMs % 3600000) / 60000);
     const shiftDurationStr = `${hours}h ${minutes}m`;
@@ -79,11 +86,11 @@ export class ReporterAgent {
 
     const taskEntries = Object.entries(outcomes);
     const successfulTasks = taskEntries.filter(([_, o]) => o.status === "pr_opened" || o.status === "local_committed");
-    const failedTasks = taskEntries.filter(([_, o]) => o.status === "failed" || o.status === "rolled_back");
+    const failedTasks = taskEntries.filter(([_, o]) => o.status === "failed" || o.status === "rolled_back" || o.status === "skipped");
 
     // 1. Markdown Morning Report
     let md = `# Gatekeeper Night Shift - Morning Report\n\n`;
-    md += `> **Coffee TL;DR**: Night Shift completed successfully with **${successfulTasks.length}** successful hotfixes out of ${taskEntries.length} triaged issues. Crash recovery executed **${crashRecoveryCount}** times cleanly. Total Tirion AI cost: **\$${totalUsd}** (${totalInputTokens.toLocaleString()} input, ${totalOutputTokens.toLocaleString()} output tokens).\n\n`;
+    md += `> **Coffee TL;DR**: Night Shift completed **${shiftDurationStr}** unattended with **${successfulTasks.length}** verified fixes out of ${taskEntries.length} outcomes. Crash recoveries: **${crashRecoveryCount}**. Exact Tirion AI cost: **\$${totalUsd}** (${totalInputTokens.toLocaleString()} input, ${totalOutputTokens.toLocaleString()} output tokens).\n\n`;
     md += `## Shift Metadata\n`;
     md += `- **Shift Duration**: ${shiftDurationStr}\n`;
     md += `- **Crash-Recovery Count**: ${crashRecoveryCount}\n`;
@@ -99,7 +106,7 @@ export class ReporterAgent {
         md += `- **Status**: \`${outcome.status}\`\n`;
         md += `- **Branch**: \`${outcome.branch}\`\n`;
         if (outcome.prUrl) md += `- **Draft PR**: [${outcome.prUrl}](${outcome.prUrl})\n`;
-        md += `- **SonarQube Quality Gate**: Before: \`${outcome.sonarGateBefore || "UNKNOWN"}\` -> After: \`${outcome.sonarGateAfter || "OK"}\`\n`;
+        md += `- **SonarQube Quality Gate**: Before: \`${outcome.sonarGateBefore || "UNKNOWN"}\` -> After: \`${outcome.sonarGateAfter || "PENDING_CI"}\`\n`;
         md += `- **Reason / Details**: ${outcome.reason}\n\n`;
       }
     }

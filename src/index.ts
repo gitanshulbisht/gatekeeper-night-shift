@@ -23,12 +23,13 @@ async function main(): Promise<void> {
     await workflow.runShift();
     console.log("Night Shift shift completed. Morning Report generated.");
   } else if (command === "report") {
-    defaultLogger.info("CLI", "Regenerating Morning Report from runs/events.jsonl...");
+    defaultLogger.info("CLI", "Regenerating Morning Report from runs/events.jsonl and state.sqlite...");
     const reporter = new ReporterAgent("runs");
     const checkpointMgr = new CheckpointManager(".nightshift");
+    const dbOutcomes = checkpointMgr.getAllCompletedOutcomes();
     const checkpoint = checkpointMgr.loadCheckpoint();
-    const outcomes = checkpoint?.outcomes || {};
-    reporter.generateReports(outcomes, Date.now() - 3600000);
+    const outcomes = Object.keys(dbOutcomes).length > 0 ? dbOutcomes : (checkpoint?.outcomes || {});
+    reporter.generateReports(outcomes as Record<string, import("./types.js").TaskOutcome>);
     console.log("Morning Report successfully regenerated.");
   } else if (command === "demo-crash") {
     const pauseMs = Number(process.env.DEMO_CRASH_PAUSE_MS || "6000");

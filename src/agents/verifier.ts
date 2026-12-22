@@ -1,13 +1,23 @@
 import fs from "node:fs";
 import path from "node:path";
-import { execSync, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { defaultLogger } from "../logger.js";
+import { resolveTrustedBin } from "../exec.js";
 import { SonarClient } from "../sonar/client.js";
 import type { NightShiftConfig, VerificationResult } from "../types.js";
 
+const FORBIDDEN_DENYLIST = [
+  ".github/workflows",
+  "sonar-project.properties",
+  ".env",
+  "package-lock.json",
+  "yarn.lock",
+  "pnpm-lock.yaml",
+];
+
 export class VerifierAgent {
-  private config: NightShiftConfig;
-  private sonarClient: SonarClient;
+  private readonly config: NightShiftConfig;
+  private readonly sonarClient: SonarClient;
 
   constructor(config: NightShiftConfig, sonarClient: SonarClient) {
     this.config = config;
@@ -16,32 +26,22 @@ export class VerifierAgent {
 
   public verifyDiff(worktreePath: string): { valid: boolean; reason?: string } {
     try {
-      // Get changed files relative to main or HEAD
-      const diffStat = execFileSync("git", ["diff", "--stat", "HEAD"], {
+      const gitBin = resolveTrustedBin("git");
+      const filesOutput = execFileSync(gitBin, ["diff", "--name-only", "HEAD"], {
         cwd: worktreePath,
         encoding: "utf-8",
       });
-
-      const filesOutput = execFileSync("git", ["diff", "--name-only", "HEAD"], {
-        cwd: worktreePath,
-        encoding: "utf-8",
-      });
-
-      // Also include untracked files
-      const untrackedOutput = execFileSync("git", ["ls-files", "--others", "--exclude-standard"], {
+      const untrackedOutput = execFileSync(gitBin, ["ls-files", "--others", "--exclude-standard"], {
         cwd: worktreePath,
         encoding: "utf-8",
       });
 
       const files = [...filesOutput.split("\n"), ...untrackedOutput.split("\n")]
         .map((f) => f.trim())
-        .filter(Boolean);
+        .filter((f) => Boolean(f) && f !== "node_modules" && !f.startsWith("runs/"));
 
       if (files.length === 0) {
-        return {
-          valid: false,
-          reason: "No changes made by fixer",
-        };
+        return { valid: false, reason: "No changes made by fixer" };
       }
 
       if (files.length > this.config.maxFilesPerFix) {
@@ -51,18 +51,8 @@ export class VerifierAgent {
         };
       }
 
-      // Check forbidden path denylist
-      const forbiddenDenylist = [
-        ".github/workflows",
-        "sonar-project.properties",
-        ".env",
-        "package-lock.json",
-        "yarn.lock",
-        "pnpm-lock.yaml",
-      ];
-
       for (const file of files) {
-        for (const forbidden of forbiddenDenylist) {
+        for (const forbidden of FORBIDDEN_DENYLIST) {
           if (file.includes(forbidden) || file === forbidden) {
             return {
               valid: false,
@@ -72,8 +62,7 @@ export class VerifierAgent {
         }
       }
 
-      // Check total added + deleted lines
-      const numStat = execFileSync("git", ["diff", "--numstat", "HEAD"], {
+      const numStat = execFileSync(gitBin, ["diff", "--numstat", "HEAD"], {
         cwd: worktreePath,
         encoding: "utf-8",
       });
@@ -84,8 +73,8 @@ export class VerifierAgent {
         if (!trimmed) continue;
         const parts = trimmed.split(/\s+/);
         if (parts.length >= 2) {
-          const added = parseInt(parts[0], 10) || 0;
-          const deleted = parseInt(parts[1], 10) || 0;
+          const added = Number.parseInt(parts[0], 10) || 0;
+          const deleted = Number.parseInt(parts[1], 10) || 0;
           totalLines += added + deleted;
         }
       }
@@ -98,9 +87,10 @@ export class VerifierAgent {
       }
 
       return { valid: true };
-    } catch (err: any) {
-      defaultLogger.warn("VerifierAgent", `Error checking diff guardrails: ${err.message}`);
-      return { valid: true }; // If no diff or clean repo, default valid
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      defaultLogger.warn("VerifierAgent", `Error checking diff guardrails: ${msg}`);
+      return { valid: false, reason: `Diff check failed: ${msg}` };
     }
   }
 
@@ -110,169 +100,193 @@ export class VerifierAgent {
     worktreePath: string,
     commitMessage: string
   ): Promise<VerificationResult> {
-    // 1. Guardrail checks
     const diffCheck = this.verifyDiff(worktreePath);
     if (!diffCheck.valid) {
       return {
         success: false,
         sonarGatePassed: false,
+        sonarGateStatus: "SKIPPED",
         testPassed: false,
         details: diffCheck.reason || "Diff guardrail failed",
       };
     }
 
-    // 2. Check package.json scripts for typecheck and test
     let testPassed = true;
     let typecheckPassed = true;
     const detailsList: string[] = [];
 
-    try {
-      const packageJsonPath = path.join(worktreePath, "package.json");
-      if (fs.existsSync(packageJsonPath)) {
-        const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
+    const packageJsonPath = path.join(worktreePath, "package.json");
+    if (fs.existsSync(packageJsonPath)) {
+      try {
+        const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8")) as { scripts?: Record<string, string> };
         const scripts = pkg.scripts || {};
+        const npmBin = resolveTrustedBin("npm");
 
         if (scripts.typecheck) {
-          defaultLogger.info("VerifierAgent", `Running npm run typecheck in ${worktreePath}...`);
           try {
-            execSync("npm run typecheck", {
+            execFileSync(npmBin, ["run", "typecheck"], {
               cwd: worktreePath,
               encoding: "utf-8",
               timeout: 120000,
               stdio: "pipe",
             });
             detailsList.push("typecheck: passed");
-          } catch (err: any) {
+          } catch (err: unknown) {
             typecheckPassed = false;
-            detailsList.push(`typecheck: failed (${err.message})`);
+            detailsList.push(`typecheck: failed (${err instanceof Error ? err.message : String(err)})`);
           }
         }
 
         if (scripts.test) {
-          defaultLogger.info("VerifierAgent", `Running npm test in ${worktreePath}...`);
           try {
-            execSync("npm test", {
+            execFileSync(npmBin, ["test"], {
               cwd: worktreePath,
               encoding: "utf-8",
               timeout: 180000,
               stdio: "pipe",
             });
             detailsList.push("test: passed");
-          } catch (err: any) {
+          } catch (err: unknown) {
             testPassed = false;
-            detailsList.push(`test: failed (${err.message})`);
+            detailsList.push(`test: failed (${err instanceof Error ? err.message : String(err)})`);
           }
         }
+      } catch (err: unknown) {
+        defaultLogger.warn("VerifierAgent", `Error running build/test scripts: ${err instanceof Error ? err.message : String(err)}`);
       }
-    } catch (err: any) {
-      defaultLogger.warn("VerifierAgent", `Error running build/test scripts: ${err.message}`);
     }
 
     if (!typecheckPassed || !testPassed) {
       return {
         success: false,
         sonarGatePassed: false,
+        sonarGateStatus: "SKIPPED",
         testPassed: false,
         details: `Verification failed: ${detailsList.join("; ")}`,
       };
     }
 
-    // 3. Check SonarQube Quality Gate
+    // Check SonarQube Quality Gate honestly
     let sonarGatePassed = true;
-    let sonarStatus = "OK";
-    try {
+    let sonarStatus = "NOT_CONFIGURED";
+    if (this.config.sonarProjectKey) {
       const gate = await this.sonarClient.fetchQualityGate(branch);
       sonarStatus = gate.status;
       if (sonarStatus === "NONE") {
-        defaultLogger.warn("VerifierAgent", `Sonar Quality Gate returned status "NONE" (CI has not scanned branch yet). Reporting PENDING_CI.`);
         sonarStatus = "PENDING_CI";
         sonarGatePassed = true;
         detailsList.push("sonar quality gate: PENDING_CI (branch not yet scanned)");
+      } else if (sonarStatus === "UNREACHABLE" || sonarStatus === "NOT_CONFIGURED") {
+        sonarGatePassed = true;
+        detailsList.push(`sonar quality gate: ${sonarStatus}`);
       } else if (sonarStatus !== "OK") {
         sonarGatePassed = false;
         detailsList.push(`sonar quality gate status: ${sonarStatus}`);
       } else {
         detailsList.push("sonar quality gate: OK");
       }
-    } catch (err: any) {
-      defaultLogger.warn("VerifierAgent", `Sonar Quality Gate check failed: ${err.message}`);
     }
 
     if (!sonarGatePassed) {
       return {
         success: false,
         sonarGatePassed: false,
+        sonarGateStatus: sonarStatus,
         testPassed: true,
         details: `Sonar Quality Gate failed with status ${sonarStatus}`,
       };
     }
 
-    // 4. Commit changes idempotently on idempotent branch
+    // Commit changes idempotently, explicitly excluding symlinked node_modules & live runs/ logs
+    const gitBin = resolveTrustedBin("git");
     try {
-      execFileSync("git", ["checkout", "-B", branch], { cwd: worktreePath, stdio: "ignore" });
-      execFileSync("git", ["add", "-A"], { cwd: worktreePath, stdio: "ignore" });
-      
-      // Check if there are changes to commit
-      const status = execFileSync("git", ["status", "--porcelain"], { cwd: worktreePath, encoding: "utf-8" });
-      if (status.trim()) {
-        execFileSync("git", ["commit", "-m", commitMessage], {
-          cwd: worktreePath,
-          stdio: "ignore",
-        });
-        defaultLogger.info("VerifierAgent", `Successfully committed changes on branch ${branch}`);
-      } else {
-        defaultLogger.info("VerifierAgent", `No changes to commit for task ${taskKey}`);
+      execFileSync(gitBin, ["checkout", "-B", branch], { cwd: worktreePath, stdio: "ignore" });
+      execFileSync(gitBin, ["add", "-A"], {
+        cwd: worktreePath,
+        stdio: "ignore",
+      });
+      for (const excluded of ["runs", "node_modules"]) {
+        try {
+          execFileSync(gitBin, ["reset", "--quiet", "--", excluded], {
+            cwd: worktreePath,
+            stdio: "ignore",
+          });
+        } catch {
+          // path not present or not staged
+        }
       }
 
-      // Push branch to remote if targetGithubRepo or remote exists
-      try {
-        execFileSync("git", ["push", "-u", "origin", branch], {
+      const status = execFileSync(gitBin, ["status", "--porcelain"], {
+        cwd: worktreePath,
+        encoding: "utf-8",
+      });
+      if (status.trim()) {
+        execFileSync(gitBin, ["commit", "-m", commitMessage], {
           cwd: worktreePath,
           stdio: "ignore",
         });
-      } catch {
-        // ignore push failure if no remote
+        defaultLogger.info("VerifierAgent", `Committed changes on branch ${branch}`);
       }
-    } catch (err: any) {
-      defaultLogger.error("VerifierAgent", `Failed to commit changes: ${err.message}`);
+
+      if (this.config.enablePrCreation && this.config.targetGithubRepo) {
+        try {
+          execFileSync(gitBin, ["push", "-u", "origin", branch], {
+            cwd: worktreePath,
+            stdio: "ignore",
+          });
+        } catch {
+          // ignore push error if offline or remote missing
+        }
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
       return {
         success: false,
         sonarGatePassed,
+        sonarGateStatus: "COMMIT_FAILED",
         testPassed,
-        details: `Commit failed: ${err.message}`,
+        details: `Commit failed: ${msg}`,
       };
     }
 
-    // 5. Handle Draft PR creation if enabled
     let prUrl: string | undefined;
     if (this.config.enablePrCreation && this.config.targetGithubRepo) {
       try {
-        defaultLogger.info("VerifierAgent", `Checking existing PR for branch ${branch}...`);
+        const ghBin = resolveTrustedBin("gh");
         let existingPr = "";
         try {
-          existingPr = execFileSync("gh", ["pr", "list", "--head", branch, "--repo", this.config.targetGithubRepo, "--json", "url", "--jq", ".[0].url"], {
-            cwd: worktreePath,
-            encoding: "utf-8",
-          }).trim();
+          existingPr = execFileSync(
+            ghBin,
+            ["pr", "list", "--head", branch, "--repo", this.config.targetGithubRepo, "--json", "url", "--jq", ".[0].url"],
+            { cwd: worktreePath, encoding: "utf-8" }
+          ).trim();
         } catch {
-          // ignore gh CLI error
+          // ignore lookup failure
         }
 
         if (existingPr) {
           prUrl = existingPr;
-          defaultLogger.info("VerifierAgent", `Draft PR already exists: ${prUrl}`);
         } else {
-          defaultLogger.info("VerifierAgent", `Creating Draft PR for branch ${branch} on repo ${this.config.targetGithubRepo}...`);
-          const prCreateOut = execFileSync(
-            "gh",
-            ["pr", "create", "--draft", "--repo", this.config.targetGithubRepo, "--head", branch, "--title", `Night Shift Auto-Fix: ${taskKey}`, "--body", "Automated hotfix generated by Gatekeeper Night Shift / Tirion."],
+          prUrl = execFileSync(
+            ghBin,
+            [
+              "pr",
+              "create",
+              "--draft",
+              "--repo",
+              this.config.targetGithubRepo,
+              "--head",
+              branch,
+              "--title",
+              `Night Shift Auto-Fix: ${taskKey}`,
+              "--body",
+              "Automated hotfix generated by Gatekeeper Night Shift / Tirion.",
+            ],
             { cwd: worktreePath, encoding: "utf-8" }
-          ).trim();
-          prUrl = prCreateOut;
-          defaultLogger.info("VerifierAgent", `Successfully created Draft PR: ${prUrl}`);
+          ).trim() || undefined;
         }
-      } catch (err: any) {
-        defaultLogger.warn("VerifierAgent", `Failed to create/check Draft PR via gh CLI: ${err.message}`);
+      } catch (err: unknown) {
+        defaultLogger.warn("VerifierAgent", `Failed Draft PR check/create: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
 
@@ -282,7 +296,7 @@ export class VerifierAgent {
       sonarGateStatus: sonarStatus,
       testPassed,
       ...(prUrl ? { prUrl } : {}),
-      details: `Verification passed successfully. ${detailsList.join("; ")}`,
+      details: `Verification passed. ${detailsList.join("; ")}`,
     };
   }
 }

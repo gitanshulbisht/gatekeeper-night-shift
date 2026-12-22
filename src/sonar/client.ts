@@ -25,8 +25,8 @@ export class SonarClient {
 
   public async fetchQualityGate(branch?: string): Promise<{ status: string; conditions: unknown[] }> {
     if (!this.projectKey) {
-      defaultLogger.warn("SonarClient", "No SONAR_PROJECT_KEY configured; returning mock/clean quality gate.");
-      return { status: "OK", conditions: [] };
+      defaultLogger.warn("SonarClient", "No SONAR_PROJECT_KEY configured; quality gate is NOT_CONFIGURED.");
+      return { status: "NOT_CONFIGURED", conditions: [] };
     }
 
     try {
@@ -36,17 +36,21 @@ export class SonarClient {
       }
 
       const res = await fetch(url, { headers: this.getHeaders() });
+      if (res.status === 404) {
+        return { status: "NONE", conditions: [] };
+      }
       if (!res.ok) {
         throw new Error(`SonarQube API error: ${res.status} ${res.statusText}`);
       }
-      const data = (await res.json()) as any;
+      const data = (await res.json()) as { projectStatus?: { status?: string; conditions?: unknown[] } };
       return {
-        status: data.projectStatus?.status || "OK",
+        status: data.projectStatus?.status || "NONE",
         conditions: data.projectStatus?.conditions || [],
       };
-    } catch (err: any) {
-      defaultLogger.error("SonarClient", `Failed to fetch quality gate: ${err.message}`);
-      return { status: "OK", conditions: [] };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      defaultLogger.error("SonarClient", `Failed to fetch quality gate: ${msg}`);
+      return { status: "UNREACHABLE", conditions: [] };
     }
   }
 

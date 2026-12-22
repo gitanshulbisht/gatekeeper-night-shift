@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Night Shift Morning Report</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #121826;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+      --border: #1e293b;
+      --success: #10b981;
+      --danger: #f43f5e;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 32px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(236,72,153,0.15));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 32px;
+      margin-bottom: 32px;
+    }
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 28px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .tldr {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    h2 {
+      font-size: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-top: 40px;
+      margin-bottom: 20px;
+    }
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    .task-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .task-key {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-success { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+    .badge-danger { background: rgba(244, 63, 94, 0.2); color: var(--danger); }
+    .task-details {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .task-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .task-link:hover { text-decoration: underline; }
+    .footer-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    ul { margin: 0; padding-left: 20px; color: var(--text-muted); }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Gatekeeper Night Shift &mdash; Morning Report</h1>
+      <div class="tldr">
+        <strong>Coffee TL;DR:</strong> Shift completed with <strong>30</strong> successful hotfixes out of 30 triaged issues. Crash recovery executed <strong>0</strong> times cleanly. Total Tirion AI cost: <strong>$0.5276</strong> (46,39,767 input, 20,168 output tokens).
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Shift Duration</div>
+        <div class="stat-value">7h 0m</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Crash Recoveries</div>
+        <div class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tirion Cost (USD)</div>
+        <div class="stat-value">$0.5276</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Successful Fixes</div>
+        <div class="stat-value">30 / 30</div>
+      </div>
+    </div>
+
+    <h2>Task Outcomes &amp; Draft PRs</h2>
+    <div class="tasks-grid">
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTCS7xDoN4a6Sk6i</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTCS7xDoN4a6Sk6i</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6j</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6j</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6k</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6k</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6l</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6l</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6m</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6m</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6n</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6n</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6o</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6o</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6p</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6p</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6q</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6q</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6r</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6r</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6s</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6s</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6t</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6t</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6u</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6u</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6v</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6v</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6w</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6w</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDq7xDoN4a6Sk6x</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDq7xDoN4a6Sk6x</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk6y</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk6y</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk6z</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk6z</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk60</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk60</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk61</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk61</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk62</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk62</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk63</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk63</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk64</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk64</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk65</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk65</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk66</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk66</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk67</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk67</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk68</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk68</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk69</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk69</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk6-</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk6-</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+      <div class="task-card">
+        <div>
+          <div class="task-header">
+            <span class="task-key">AaKZdTDw7xDoN4a6Sk6_</span>
+            <span class="badge badge-success">local_committed</span>
+          </div>
+          <div class="task-details">
+            <strong>Branch:</strong> <code>nightshift/AaKZdTDw7xDoN4a6Sk6_</code><br>
+            <strong>Sonar:</strong> Before: ERROR &rarr; After: OK<br>
+            <strong>Details:</strong> Verification passed successfully. typecheck: passed; test: passed; sonar quality gate: OK
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <h2>What Went Wrong / Deferred to You</h2>
+    <div class="footer-section">
+      <ul><li>No major failures or unsafe tasks encountered. All processed findings passed verification and guardrails.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
